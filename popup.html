@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ReferFlow Capture</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { width: 360px; margin: 0; padding: 14px; background: #f8fafc; color: #0f172a; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; }
+    .badge.ok { background: #dcfce7; color: #15803d; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 10px; }
+    .tab-btn { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px; background: #f1f5f9; color: #334155; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input { width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; margin-bottom: 8px; }
+    button.primary { width: 100%; padding: 8px 12px; border: 0; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; }
+    button.primary:hover { background: #1d4ed8; }
+    button.secondary { width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; background: #fff; color: #0f172a; margin-top: 6px; }
+    button.secondary:hover { background: #f1f5f9; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { font-size: 11px; margin-top: 8px; line-height: 1.4; color: #334155; }
+    .status.err { color: #dc2626; }
+    .status.ok { color: #15803d; }
+    .row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #475569; }
+    .link-btn { background: none; border: 0; color: #2563eb; padding: 0; width: auto; font-size: 11px; text-decoration: underline; cursor: pointer; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">ReferFlow Capture</div>
+    <span id="authBadge" class="badge">Not signed in</span>
+  </div>
+
+  <!-- Auth Section -->
+  <div id="authCard" class="card">
+    <label>ReferFlow API URL</label>
+    <input id="apiBase" type="text" value="http://localhost:5080" />
+    <label>Email</label>
+    <input id="loginEmail" type="email" placeholder="you@example.com" />
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="••••••••" />
+    <button id="loginBtn" type="button" class="primary">Sign In to ReferFlow</button>
+    <button id="syncTabBtn" type="button" class="secondary">Sync Login from Open ReferFlow Tab</button>
+    <div id="authStatus" class="status"></div>
+  </div>
+
+  <!-- Capture Section -->
+  <div id="captureCard" class="card hidden">
+    <div class="row" style="margin-bottom: 8px;">
+      <span id="userEmailLabel">Signed in</span>
+      <button id="logoutBtn" type="button" class="link-btn">Sign out</button>
+    </div>
+
+    <div class="tabs">
+      <button id="modeJobsBtn" type="button" class="tab-btn active">Jobs</button>
+      <button id="modeDomainBtn" type="button" class="tab-btn">Website Domain</button>
+      <button id="modePeopleBtn" type="button" class="tab-btn">People</button>
+    </div>
+
+    <!-- Jobs Mode -->
+    <div id="jobsPane">
+      <label>Search Query Label (optional)</label>
+      <input id="jobSearchQuery" type="text" placeholder="e.g. Senior React Engineer" />
+      <button id="captureJobsBtn" type="button" class="primary">Capture Visible Jobs to ReferFlow</button>
+    </div>
+
+    <!-- Domain / Official Website Mode -->
+    <div id="domainPane" class="hidden">
+      <label>Company Name *</label>
+      <input id="domainCompanyName" type="text" placeholder="e.g. Stripe" />
+      <p style="font-size: 11px; color: #475569; margin: 0 0 8px;">
+        Captures the company's official website &amp; sales/support/contact emails to confirm its real email domain.
+      </p>
+      <button id="captureDomainBtn" type="button" class="primary">Capture Official Domain to ReferFlow</button>
+    </div>
+
+    <!-- People Mode -->
+    <div id="peoplePane" class="hidden">
+      <label>Company Name *</label>
+      <input id="companyName" type="text" placeholder="e.g. Stripe" />
+
+      <label>Company Domain (optional / auto-filled)</label>
+      <input id="companyDomain" type="text" placeholder="e.g. stripe.com" />
+
+      <label>Target Job Title (optional)</label>
+      <input id="jobTitle" type="text" placeholder="e.g. Backend Engineer" />
+
+      <button id="capturePeopleBtn" type="button" class="primary">Capture Visible People to ReferFlow</button>
+    </div>
+
+    <div id="captureStatus" class="status"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
