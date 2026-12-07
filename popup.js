@@ -445,6 +445,21 @@ function extractVisiblePeopleFromDom() {
     });
   };
 
+  const extractOnlyName = (raw) => {
+    const firstLine = (raw || '')
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .find(Boolean) || '';
+    let text = firstLine.replace(/\s+/g, ' ').trim();
+    if (!text) return '';
+    // Strip LinkedIn connection degree badges and profile action prefixes/suffixes
+    text = text.replace(/^View\s+/i, '').replace(/['’]s profile$/i, '').trim();
+    text = text.replace(/\s*[•·]\s*(1st|2nd|3rd\+?)\b.*$/i, '').trim();
+    text = text.split(/\s*(?:\||–|—|·|•|\s-\s)\s*/)[0].trim();
+    text = text.replace(/\s*\((?:he|she|they)\/[^)]+\)\s*$/i, '').trim();
+    return text;
+  };
+
   if (host.includes('google.')) {
     document.querySelectorAll('a[href*="linkedin.com/in"]').forEach((a) => {
       const h3 = a.querySelector('h3');
@@ -455,13 +470,20 @@ function extractVisiblePeopleFromDom() {
     });
   } else if (host.includes('linkedin.com')) {
     document.querySelectorAll('a[href*="/in/"]').forEach((a) => {
-      const href = a.href.split('?')[0];
-      const card = a.closest('li, div.entity-result, div[data-chameleon-result-urn]') || a.parentElement?.parentElement;
-      const titleSpan = a.querySelector('span[aria-hidden="true"]') || a;
-      const rawName = (titleSpan.textContent || '').trim();
-      if (!rawName || rawName.toLowerCase().includes('linkedin member') || rawName.toLowerCase().includes('view ')) return;
-      const subEl = card?.querySelector('.entity-result__primary-subtitle, .t-14.t-black.t-normal, p');
-      addPerson(rawName, subEl?.textContent || '', href, null);
+      if (a.closest('.entity-result__summary, .pv-shared-text-with-see-more, .feed-shared-text, [data-view-name="profile-card-about"]')) {
+        return;
+      }
+      const href = a.href.split('?')[0].replace(/\/$/, '');
+      const titleSpan =
+        a.querySelector('span[dir="ltr"] > span[aria-hidden="true"]') ||
+        a.querySelector('.artdeco-entity-lockup__title span[aria-hidden="true"]') ||
+        a.querySelector('span[aria-hidden="true"]');
+      if (!titleSpan && a.querySelector('img')) return;
+      const rawText = titleSpan ? titleSpan.textContent : a.textContent;
+      if (!rawText || /linkedin member/i.test(rawText) || /^\s*view\b/i.test(rawText)) return;
+      const cleanOnlyName = extractOnlyName(rawText);
+      if (!cleanOnlyName || /linkedin member/i.test(cleanOnlyName)) return;
+      addPerson(cleanOnlyName, null, href, null);
     });
   } else {
     document.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
@@ -600,13 +622,12 @@ capturePeopleBtn.addEventListener('click', async () => {
       people,
     });
 
-    const succeededCount = data?.contacts?.length ?? 0;
-    const failedCount = data?.failedContacts?.length ?? 0;
-    const patternNote = data?.detectedPattern ? ` · Pattern: ${data.detectedPattern}` : '';
+    const count = data?.contacts?.length ?? people.length;
+    const domainNote = data?.resolvedDomain ? ` (${data.resolvedDomain})` : '';
     setStatus(
       captureStatus,
-      `Imported for ${data?.companyName || companyName} (${data?.resolvedDomain || 'no domain'}${patternNote}): ${succeededCount} verified, ${failedCount} failed. Return to ReferFlow to select & retry failed if needed.`,
-      succeededCount > 0 ? 'ok' : ''
+      `Sent ${count} contact(s) for ${data?.companyName || companyName}${domainNote} to ReferFlow.`,
+      count > 0 ? 'ok' : ''
     );
   } catch (err) {
     setStatus(captureStatus, err.message, 'err');
